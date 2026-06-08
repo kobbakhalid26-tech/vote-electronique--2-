@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Système de Vote Électronique - MIAGE Cergy Pontoise</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+  <!-- ============================================ -->
+  <!--             HEADER / NAVIGATION             -->
+  <!-- ============================================ -->
+  <header class="header">
+    <div class="header-container">
+      <div class="logo">
+        <span class="logo-icon">🗳️</span>
+        <div>
+          <h1>Vote Électronique</h1>
+          <p class="subtitle">MIAGE Cergy Pontoise - Élection du Délégué de Classe</p>
+        </div>
+      </div>
+      <nav class="nav">
+        <button class="nav-btn active" data-page="candidats" onclick="showPage('candidats')">
+          <span class="nav-icon">👥</span> Candidats
+        </button>
+        <button class="nav-btn" data-page="vote" onclick="showPage('vote')">
+          <span class="nav-icon">✅</span> Voter
+        </button>
+        <button class="nav-btn" data-page="resultats" onclick="showPage('resultats')">
+          <span class="nav-icon">📊</span> Résultats
+        </button>
+      </nav>
+      <button class="menu-toggle" onclick="toggleMenu()" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ============================================ -->
+  <!--            PAGE : LISTE CANDIDATS            -->
+  <!-- ============================================ -->
+  <main class="main-content">
+
+    <section id="page-candidats" class="page active">
+      <div class="page-header">
+        <h2>Liste des Candidats</h2>
+        <p>Consultez le programme de chaque candidat avant de voter</p>
+      </div>
+      <div id="candidats-grid" class="candidats-grid">
+        <!-- Les cartes des candidats seront chargées dynamiquement -->
+        <div class="loading-spinner">
+          <div class="spinner"></div>
+          <p>Chargement des candidats...</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================ -->
+    <!--              PAGE : VOTE                     -->
+    <!-- ============================================ -->
+    <section id="page-vote" class="page">
+      <div class="page-header">
+        <h2>Votez pour votre candidat</h2>
+        <p>Un seul vote par étudiant - Votre identifiant est vérifié automatiquement</p>
+      </div>
+
+      <div class="vote-container">
+        <!-- Étape 1 : Identification -->
+        <div id="step-identification" class="vote-step active">
+          <div class="step-card">
+            <div class="step-number">1</div>
+            <h3>Identification de l'étudiant</h3>
+            <p>Entrez votre identifiant étudiant pour continuer.</p>
+            <div class="form-group">
+              <label for="identifiant">Identifiant Étudiant</label>
+              <div class="input-wrapper">
+                <span class="input-icon">🎓</span>
+                <input
+                  type="text"
+                  id="identifiant"
+                  placeholder="Ex: ETU001"
+                  autocomplete="off"
+                  required
+                >
+              </div>
+              <button class="btn btn-primary btn-full" onclick="verifierEtudiant()">
+                Vérifier mon identité
+              </button>
+            </div>
+            <div id="msg-identification" class="message"></div>
+          </div>
+        </div>
+
+        <!-- Étape 2 : Sélection du candidat -->
+        <div id="step-selection" class="vote-step">
+          <div class="step-card">
+            <div class="step-number">2</div>
+            <h3>Choisissez votre candidat</h3>
+            <p id="etudiant-info" class="etudiant-info"></p>
+            <div id="candidats-vote-list" class="candidats-vote-list">
+              <!-- Chargé dynamiquement -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Étape 3 : Confirmation -->
+        <div id="step-confirmation" class="vote-step">
+          <div class="step-card">
+            <div class="step-number">3</div>
+            <h3>Confirmez votre vote</h3>
+            <p>Attention : votre vote est définitif et ne peut pas être modifié.</p>
+            <div id="confirmation-details" class="confirmation-details"></div>
+            <div class="button-group">
+              <button class="btn btn-secondary" onclick="retourSelection()">← Retour</button>
+              <button class="btn btn-primary btn-confirm" onclick="confirmerVote()">
+                ✅ Confirmer mon vote
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Message de succès -->
+        <div id="step-succes" class="vote-step">
+          <div class="step-card success-card">
+            <div class="success-icon">🎉</div>
+            <h3>Vote enregistré !</h3>
+            <p id="message-succes" class="success-text"></p>
+            <button class="btn btn-primary" onclick="voirResultats()">
+              Voir les résultats →
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================ -->
+    <!--             PAGE : RÉSULTATS                  -->
+    <!-- ============================================ -->
+    <section id="page-resultats" class="page">
+      <div class="page-header">
+        <h2>Résultats des Élections</h2>
+        <p>Consultez les résultats en temps réel</p>
+      </div>
+
+      <div class="resultats-container">
+        <!-- Statistiques globales -->
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-value" id="stat-total-votes">-</div>
+            <div class="stat-label">Votes exprimés</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="stat-total-etudiants">-</div>
+            <div class="stat-label">Inscrits</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="stat-taux">-</div>
+            <div class="stat-label">Taux de participation</div>
+          </div>
+        </div>
+
+        <!-- Résultats par candidat -->
+        <div id="resultats-list" class="resultats-list">
+          <div class="loading-spinner">
+            <div class="spinner"></div>
+            <p>Chargement des résultats...</p>
+          </div>
+        </div>
+
+        <div class="refresh-section">
+          <button class="btn btn-secondary" onclick="chargerResultats()">
+            🔄 Actualiser les résultats
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ============================================ -->
+  <!--                  FOOTER                      -->
+  <!-- ============================================ -->
+  <footer class="footer">
+    <p>&copy; 2022/2023 MIAGE Cergy Pontoise - Système de Vote Électronique</p>
+    <p>Module : Programmation Client-Serveur | Filière : TIS - Informatique - 2ème Année</p>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="/js/app.js"></script>
+</body>
+</html>
